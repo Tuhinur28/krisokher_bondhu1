@@ -1,0 +1,39 @@
+{
+  "model": "mobilenetv3",
+  "input_size": 224,
+  "input": "RGB float32 0-255 (no normalization needed)",
+  "outputs": {
+    "probs": [
+      1,
+      7
+    ],
+    "cams": [
+      1,
+      7,
+      7,
+      7
+    ]
+  },
+  "classes": [
+    "Bacterial_Leaf_Blight",
+    "Brown_Spot",
+    "Leaf_Blast",
+    "Sheath_Blight",
+    "Tungro",
+    "Healthy",
+    "Not_Rice"
+  ],
+  "classes_bn": {
+    "Bacterial_Leaf_Blight": "ব্যাকটেরিয়াজনিত পাতা পোড়া রোগ",
+    "Brown_Spot": "বাদামী দাগ রোগ",
+    "Leaf_Blast": "ব্লাস্ট রোগ",
+    "Sheath_Blight": "খোল পোড়া রোগ",
+    "Tungro": "টুংরো রোগ",
+    "Healthy": "সুস্থ পাতা",
+    "Not_Rice": "ধানের পাতা নয়"
+  },
+  "threshold": 0.4,
+  "not_rice_index": 6,
+  "tflite_savar_accuracy": 0.9478908188585607,
+  "tflite_keras_agreement": 0.9950372208436724
+}

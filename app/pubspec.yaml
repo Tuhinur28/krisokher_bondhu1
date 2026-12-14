@@ -1,0 +1,33 @@
+name: krishoker_bondhu
+description: "কৃষকের বন্ধু — অফলাইনে ধানের পাতার রোগ শনাক্তকরণ অ্যাপ (Explainable AI + বাংলা ভয়েস)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tflite_flutter: ^0.12.1
+  image: ^4.2.0
+  image_picker: ^1.1.2
+  flutter_tts: ^4.2.0
+  speech_to_text: ^7.0.0
+  sqflite: ^2.4.1
+  path: ^1.9.0
+  path_provider: ^2.1.4
+  connectivity_plus: ^6.1.0
+  http: ^1.2.2
+  shared_preferences: ^2.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/models/
+    - assets/data/

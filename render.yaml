@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: krishoker-bondhu-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: KB_ADMIN_TOKEN
+        generateValue: true

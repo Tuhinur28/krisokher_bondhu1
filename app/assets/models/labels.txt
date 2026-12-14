@@ -1,0 +1,7 @@
+Bacterial_Leaf_Blight
+Brown_Spot
+Leaf_Blast
+Sheath_Blight
+Tungro
+Healthy
+Not_Rice

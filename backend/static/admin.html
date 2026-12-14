@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>কৃষকের বন্ধু — Admin</title>
+<style>
+  :root { --g:#2e7d32; --g2:#e8f5e9; --t:#1b1b1b; --m:#666; --b:#e3e3e3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans Bengali","Segoe UI",sans-serif; color:var(--t); background:#fafafa; }
+  header { background:var(--g); color:#fff; padding:16px 24px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { margin:0; font-size:20px; }
+  main { max-width:1100px; margin:0 auto; padding:24px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+  .card { background:#fff; border:1px solid var(--b); border-radius:10px; padding:16px; }
+  .card .v { font-size:30px; font-weight:700; color:var(--g); }
+  .card .l { color:var(--m); font-size:14px; }
+  h2 { font-size:17px; margin:28px 0 10px; }
+  .bar { display:flex; align-items:center; gap:10px; margin:6px 0; }
+  .bar .name { width:230px; font-size:14px; }
+  .bar .track { flex:1; background:var(--g2); border-radius:4px; height:22px; }
+  .bar .fill { background:var(--g); height:22px; border-radius:4px; }
+  .bar .n { width:80px; text-align:right; font-size:14px; }
+  table { width:100%; border-collapse:collapse; background:#fff; font-size:14px; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--b); text-align:left; }
+  th { background:var(--g2); }
+  textarea { width:100%; height:320px; font-family:monospace; font-size:13px; }
+  button { background:var(--g); color:#fff; border:0; padding:9px 16px; border-radius:6px; cursor:pointer; }
+  input { padding:8px; border:1px solid var(--b); border-radius:6px; }
+  .muted { color:var(--m); font-size:13px; }
+  .row { display:flex; gap:10px; align-items:center; margin:8px 0; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌾 কৃষকের বন্ধু — Admin Dashboard</h1>
+  <button onclick="load()">↻ রিফ্রেশ</button>
+</header>
+<main>
+  <div class="cards">
+    <div class="card"><div class="v" id="total">–</div><div class="l">মোট নির্ণয়</div></div>
+    <div class="card"><div class="v" id="devices">–</div><div class="l">ব্যবহারকারী ডিভাইস</div></div>
+    <div class="card"><div class="v" id="unknown">–</div><div class="l">অচেনা / ভুল ছবি বাতিল</div></div>
+    <div class="card"><div class="v" id="topd">–</div><div class="l">সবচেয়ে বেশি ধরা পড়া রোগ</div></div>
+  </div>
+
+  <h2>রোগভিত্তিক হিসাব</h2>
+  <div id="labels" class="card"></div>
+
+  <h2>দিনভিত্তিক নির্ণয় (শেষ ১৪ দিন)</h2>
+  <div id="days" class="card"></div>
+
+  <h2>সাম্প্রতিক নির্ণয়</h2>
+  <table>
+    <thead><tr><th>সময়</th><th>রোগ</th><th>নিশ্চয়তা</th><th>ডিভাইস</th></tr></thead>
+    <tbody id="recent"></tbody>
+  </table>
+
+  <h2>রোগ-তথ্য (প্রতিকার) আপডেট</h2>
+  <div class="card">
+    <p class="muted">এখানে পরিবর্তন করে সংরক্ষণ করলে version বাড়বে, আর অ্যাপগুলো পরের বার অনলাইনে এলে নতুন তথ্য পেয়ে যাবে।</p>
+    <textarea id="treat"></textarea>
+    <div class="row">
+      <input id="token" type="password" placeholder="Admin token">
+      <button onclick="saveTreat()">সংরক্ষণ</button>
+      <span id="msg" class="muted"></span>
+    </div>
+  </div>
+</main>
+<script>
+const BN = {Bacterial_Leaf_Blight:"ব্যাকটেরিয়াজনিত পাতা পোড়া", Brown_Spot:"বাদামী দাগ", Leaf_Blast:"ব্লাস্ট",
+  Sheath_Blight:"খোল পোড়া", Tungro:"টুংরো", Healthy:"সুস্থ পাতা", Not_Rice:"ধানের পাতা নয়"};
+const $ = id => document.getElementById(id);
+const bn = s => String(s).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function bars(el, rows, key, label) {
+  const max = Math.max(1, ...rows.map(r => r.n));
+  el.innerHTML = rows.length ? rows.map(r => `
+    <div class="bar"><div class="name">${esc(label(r[key]))}</div>
+    <div class="track"><div class="fill" style="width:${(r.n / max * 100).toFixed(1)}%"></div></div>
+    <div class="n">${bn(r.n)}</div></div>`).join("") : '<span class="muted">এখনো কোনো ডেটা নেই</span>';
+}
+
+async function load() {
+  const s = await (await fetch("/api/stats")).json();
+  $("total").textContent = bn(s.total); $("devices").textContent = bn(s.devices); $("unknown").textContent = bn(s.unknown);
+  $("topd").textContent = s.by_label.length ? (BN[s.by_label[0].label] || s.by_label[0].label) : "–";
+  bars($("labels"), s.by_label, "label", l => BN[l] || l);
+  bars($("days"), s.by_day, "day", d => bn(d));
+  const r = await (await fetch("/api/diagnoses?limit=20")).json();
+  $("recent").innerHTML = r.map(d => `<tr><td>${bn(esc(d.created_at.slice(0,16).replace("T"," ")))}</td>
+    <td>${d.is_unknown ? "চিনতে পারেনি" : esc(BN[d.label] || d.label)}</td>
+    <td>${bn(Math.round(d.confidence * 100))}%</td><td>${esc(d.device_id)}</td></tr>`).join("");
+  const t = await (await fetch("/api/treatments")).json();
+  $("treat").value = JSON.stringify(t, null, 2);
+}
+
+async function saveTreat() {
+  let body;
+  try { body = JSON.parse($("treat").value); } catch (e) { $("msg").textContent = "JSON ঠিক নেই: " + e.message; return; }
+  const res = await fetch("/api/treatments", {method:"PUT",
+    headers:{"Content-Type":"application/json","X-Admin-Token":$("token").value}, body:JSON.stringify(body)});
+  const j = await res.json();
+  $("msg").textContent = res.ok ? `সংরক্ষিত হয়েছে (version ${bn(j.version)})` : (j.detail || "ত্রুটি");
+  if (res.ok) load();
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+
+ai-edge-litert==2.4.1
+numpy==2.3.5
+Pillow==13.0.0

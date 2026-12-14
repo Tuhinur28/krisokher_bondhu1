@@ -1,0 +1,12 @@
+**
+!backend/
+!backend/main.py
+!backend/requirements.txt
+!backend/static/
+!backend/static/*.html
+!backend/data/
+!backend/data/diseases.json
+!app/
+!app/assets/
+!app/assets/models/
+!app/assets/models/**
